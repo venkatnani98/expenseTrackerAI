@@ -1,45 +1,41 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+// import { enableScreens } from 'react-native-screens';
+// enableScreens(false); // use JS screens, not native
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import React, { useEffect } from 'react';
+import { View } from 'react-native';  // ← replaces GestureHandlerRootView
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+import { AppErrorBoundary } from './src/components/AppErrorBoundary';
+import { AppNavigator } from './src/navigation/AppNavigator';
+import { ExpenseProvider } from './src/providers/expense-provider';
+import { PremiumProvider } from './src/providers/premium-provider';
+import mobileAds from 'react-native-google-mobile-ads';
 
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
-}
+const queryClient = new QueryClient();
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+export default function App() {
+
+  useEffect(() => {
+    // Initialize the Google Mobile Ads SDK immediately on startup
+    mobileAds()
+      .initialize()
+      .catch(err => console.error('AdMob init failed:', err));
+  }, []);
 
   return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
+    <View style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <PremiumProvider>
+          <QueryClientProvider client={queryClient}>
+            <ExpenseProvider>
+              <AppErrorBoundary>
+                <AppNavigator />
+              </AppErrorBoundary>
+            </ExpenseProvider>
+          </QueryClientProvider>
+        </PremiumProvider>
+      </SafeAreaProvider>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;

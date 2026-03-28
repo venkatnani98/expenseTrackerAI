@@ -1,6 +1,7 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -77,14 +78,20 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.expensetracker"
+    namespace "com.vrkapps.expensetrackerai"
+    
     defaultConfig {
-        applicationId "com.expensetracker"
+        applicationId "com.vrkapps.expensetrackerai"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 4
+        versionName "1.1.0"
+        missingDimensionStrategy 'store', 'play'
+        
+        // CRITICAL: Enable multidex support for large DEX files
+        multiDexEnabled true
     }
+    
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -92,7 +99,15 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+
+        release {
+            storeFile file('release.keystore')
+            storePassword 'Nani1234'
+            keyAlias 'expensetracker'
+            keyPassword 'Nani1234'
+        }
     }
+    
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
@@ -100,16 +115,53 @@ android {
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
-            minifyEnabled enableProguardInReleaseBuilds
+            signingConfig signingConfigs.release
+            minifyEnabled false
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
+    
+    // CRITICAL: Resolve native library conflicts (libc++_shared.so, etc)
+    packagingOptions {
+        pickFirst 'lib/arm64-v8a/libc++_shared.so'
+        pickFirst 'lib/armeabi-v7a/libc++_shared.so'
+        pickFirst 'lib/x86/libc++_shared.so'
+        pickFirst 'lib/x86_64/libc++_shared.so'
+        exclude 'META-INF/proguard/androidx-*.pro'
+        exclude 'META-INF/NOTICE'
+        exclude 'META-INF/LICENSE'
+    }
+    
+    // Set Java compatibility to 17 (matches Kotlin 2.1.20)
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+// Exclude problematic transitive dependencies
+configurations.all {
+    exclude group: "com.swmansion.rnscreens"
+    exclude group: "com.google.android.gms", module: "play-services-ads-identifier"
 }
 
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+    
+    // AndroidX dependencies
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.fragment:fragment-ktx:1.7.1'
+    
+    // Multidex runtime library
+    implementation 'androidx.multidex:multidex:2.0.1'
+    
+    // Java 8+ desugaring support
+    coreLibraryDesugaring 'com.google.android.tools:desugar_jdk_libs:2.1.0'
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
