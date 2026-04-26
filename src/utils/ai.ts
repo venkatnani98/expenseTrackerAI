@@ -2,7 +2,7 @@ import type { AiSuggestion, ExpenseItem } from "@/types/expense";
 import { TripIntelligence } from "@/utils/trip-intelligence";
 
 // Replace with your Railway URL
-const BACKEND_URL = "https://expensetrackeraibackend-production.up.railway.app";
+const BACKEND_URL = "https://api-pk4mwk6yna-uc.a.run.app";
 
 export async function generateTripInsights(params: {
   budget: number;
@@ -17,7 +17,8 @@ export async function generateTripInsights(params: {
   expenses: ExpenseItem[];
 }): Promise<AiSuggestion[]> {
   try {
-    const response = await fetch(`${BACKEND_URL}/api/insights`, {
+    console.log("[AI] Sending trip insights request with params:", params);
+    const response = await fetch(`${BACKEND_URL}/insights`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(params),
@@ -73,7 +74,7 @@ export async function sendChatMessage(params: {
   tripIntel: TripIntelligence;
 }): Promise<string> {
   try {
-    const response = await fetch(`${BACKEND_URL}/api/chat`, {
+    const response = await fetch(`${BACKEND_URL}/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(params),
